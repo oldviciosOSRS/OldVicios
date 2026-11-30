@@ -14,6 +14,9 @@ import javax.swing.SpinnerNumberModel;
  */
 final class PartyForm
 {
+	/** Igual à validação do backend (partyService.parseCreateInput). */
+	static final int MIN_WORLD = 301, MAX_WORLD = 999;
+
 	private final JTextField name = new JTextField();
 	private final JComboBox<Activity> activity = PartyUi.combo(Activity.values());
 	private final JComboBox<String> mode = PartyUi.combo(new String[0]);
@@ -28,7 +31,9 @@ final class PartyForm
 
 	PartyForm(int defaultWorld)
 	{
-		world = PartyUi.spinner(defaultWorld, 301, 650);
+		// Mundos do OSRS: de 301 aos 6xx (os brasileiros são 693, 694 e 695). Fora da faixa, o JSpinner
+		// lança exceção e o formulário nem abre, então o mundo atual é limitado à faixa.
+		world = PartyUi.spinner(Math.max(MIN_WORLD, Math.min(MAX_WORLD, defaultWorld)), MIN_WORLD, MAX_WORLD);
 		learners.setSelected(true);
 
 		// Rótulos de loot são mais longos; as listas ficam mais estreitas para caber na linha
