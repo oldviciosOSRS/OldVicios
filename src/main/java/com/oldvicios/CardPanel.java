@@ -123,7 +123,8 @@ class CardPanel extends JPanel
 					}
 				}
 			});
-			add(Box.createVerticalStrut(2));
+			// Respiro entre o texto e o "+ Ver mais", igual ao do cartão da votação
+			add(Box.createVerticalStrut(8));
 			add(toggle);
 			setExpanded(false);
 		}
