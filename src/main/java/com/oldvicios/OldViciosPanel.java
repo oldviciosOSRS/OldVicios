@@ -57,6 +57,9 @@ class OldViciosPanel extends PluginPanel
 	private final JPanel center = new JPanel(cards);
 	private final JPanel noticesList = cardList();
 	private final JPanel eventsList = cardList();
+	// Votação fixada no topo da aba Eventos (escondida quando não há)
+	private final PollPanel pollPanel;
+	private final JPanel pollHolder = new JPanel(new BorderLayout());
 	private final PartyFinderPanel partyFinder;
 	private final ImageLoader imageLoader;
 
@@ -66,12 +69,13 @@ class OldViciosPanel extends PluginPanel
 		void load(CardPanel.Kind kind, ContentCard card, Consumer<BufferedImage> callback);
 	}
 
-	OldViciosPanel(ImageLoader imageLoader, Runnable openConfig, PartyFinderPanel partyFinder)
+	OldViciosPanel(ImageLoader imageLoader, Runnable openConfig, PartyFinderPanel partyFinder, PollPanel.Listener pollListener)
 	{
 		// false = sem scroll externo; cada aba tem o seu
 		super(false);
 		this.imageLoader = imageLoader;
 		this.partyFinder = partyFinder;
+		this.pollPanel = new PollPanel(pollListener);
 		setLayout(new BorderLayout());
 		setBackground(ColorScheme.DARK_GRAY_COLOR);
 
@@ -134,7 +138,7 @@ class OldViciosPanel extends PluginPanel
 		MaterialTabGroup tabs = new MaterialTabGroup(display);
 		tabs.setBorder(BorderFactory.createEmptyBorder(0, 0, 6, 0));
 		MaterialTab noticesTab = new MaterialTab("Avisos", tabs, scroll(noticesList));
-		MaterialTab eventsTab = new MaterialTab("Eventos", tabs, scroll(eventsList));
+		MaterialTab eventsTab = new MaterialTab("Eventos", tabs, scroll(eventsColumn()));
 		MaterialTab partiesTab = new MaterialTab("Grupos", tabs, scroll(partyFinder));
 		tabs.addTab(noticesTab);
 		tabs.addTab(eventsTab);
@@ -250,6 +254,21 @@ class OldViciosPanel extends PluginPanel
 		return header;
 	}
 
+	/** Aba Eventos: a votação em cima (quando há) e os eventos embaixo. */
+	private JPanel eventsColumn()
+	{
+		pollHolder.setOpaque(false);
+		pollHolder.setBorder(BorderFactory.createEmptyBorder(0, 0, 6, 0));
+		pollHolder.add(pollPanel, BorderLayout.CENTER);
+		pollHolder.setVisible(false);
+
+		JPanel column = new JPanel(new BorderLayout());
+		column.setOpaque(false);
+		column.add(pollHolder, BorderLayout.NORTH);
+		column.add(eventsList, BorderLayout.CENTER);
+		return column;
+	}
+
 	private static JPanel cardList()
 	{
 		JPanel list = new JPanel();
@@ -286,10 +305,11 @@ class OldViciosPanel extends PluginPanel
 		cards.show(center, CLAN_CARD);
 	}
 
-	/** Para a consulta periódica da aba Grupos. */
+	/** Para a consulta periódica da aba Grupos e o relógio da votação. */
 	void shutdown()
 	{
 		partyFinder.shutdown();
+		pollPanel.shutdown();
 	}
 
 	/** Mostra a tela de boas-vindas com a mensagem e tira o conteúdo do clã da tela. */
@@ -298,6 +318,7 @@ class OldViciosPanel extends PluginPanel
 		welcomeMessage.setText(centered(CardPanel.escape(message)));
 		noticesList.removeAll();
 		eventsList.removeAll();
+		setPoll(null);
 		partyFinder.disconnect();
 		cards.show(center, WELCOME_CARD);
 	}
@@ -310,6 +331,21 @@ class OldViciosPanel extends PluginPanel
 	void setEvents(List<ContentCard> cards)
 	{
 		fill(eventsList, cards, CardPanel.Kind.EVENT, "Nenhum evento agendado");
+	}
+
+	/** Votação do topo da aba Eventos; null tira o cartão. */
+	void setPoll(Poll.Snapshot snapshot)
+	{
+		Poll poll = snapshot != null ? snapshot.poll : null;
+		pollPanel.setPoll(poll, snapshot != null ? snapshot.clockOffsetMs : 0);
+		pollHolder.setVisible(poll != null);
+		pollHolder.revalidate();
+		pollHolder.repaint();
+	}
+
+	void pollVoteFailed(String message)
+	{
+		pollPanel.voteFailed(message);
 	}
 
 	private void fill(JPanel list, List<ContentCard> cards, CardPanel.Kind kind, String emptyMessage)

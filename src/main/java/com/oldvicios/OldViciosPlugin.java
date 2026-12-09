@@ -219,7 +219,7 @@ public class OldViciosPlugin extends Plugin
 	{
 		PartyApi partyApi = new PartyApi(okHttpClient, gson, OldViciosApi.BASE_URL, OldViciosApi.VERSION, () -> accountId);
 		PartyFinderPanel partyFinder = new PartyFinderPanel(spriteManager, partyApi, partyContext());
-		panel = new OldViciosPanel(this::loadImage, this::openConfig, partyFinder);
+		panel = new OldViciosPanel(this::loadImage, this::openConfig, partyFinder, pollListener());
 		addNavigationButton();
 		updatesPoll = executor.scheduleWithFixedDelay(this::pollUpdates, 0, UPDATES_POLL_SECONDS, TimeUnit.SECONDS);
 
@@ -720,6 +720,51 @@ public class OldViciosPlugin extends Plugin
 		Runnable denied = () -> disconnect("Seu acesso ao conteúdo do clã foi removido");
 		api.fetchCards("notices", id, cards -> onPanel(p -> p.setNotices(cards)), denied);
 		api.fetchCards("events", id, cards -> onPanel(p -> p.setEvents(cards)), denied);
+		refreshPoll();
+	}
+
+	/** Votação do topo da aba Eventos. */
+	private void refreshPoll()
+	{
+		String id = accountId;
+		if (!connected || id == null)
+		{
+			return;
+		}
+		api.fetchPoll(id, snapshot -> onPanel(p -> p.setPoll(snapshot)),
+			() -> disconnect("Seu acesso ao conteúdo do clã foi removido"));
+	}
+
+	private PollPanel.Listener pollListener()
+	{
+		return new PollPanel.Listener()
+		{
+			@Override
+			public void vote(int pollId, int option)
+			{
+				String id = accountId;
+				if (!connected || id == null)
+				{
+					onPanel(p -> p.pollVoteFailed("Conecte-se ao clã para votar"));
+					return;
+				}
+				api.vote(id, pollId, option, snapshot -> onPanel(p -> p.setPoll(snapshot)), error ->
+				{
+					boolean gone = "poll_closed".equals(error) || "not_found".equals(error);
+					onPanel(p -> p.pollVoteFailed(gone ? "A votação já encerrou" : "Não foi possível votar. Tente de novo."));
+					if (gone)
+					{
+						refreshPoll();
+					}
+				});
+			}
+
+			@Override
+			public void refresh()
+			{
+				refreshPoll();
+			}
+		};
 	}
 
 	private void pollUpdates()
@@ -758,7 +803,7 @@ public class OldViciosPlugin extends Plugin
 				String title = message.get("title").getAsString();
 				String text = message.has("text") && !message.get("text").isJsonNull() ? message.get("text").getAsString() : null;
 				notify(title, text);
-				refresh |= "EVENT".equals(kind) || "NOTICE".equals(kind);
+				refresh |= "EVENT".equals(kind) || "NOTICE".equals(kind) || "POLL".equals(kind);
 			}
 			if (refresh)
 			{

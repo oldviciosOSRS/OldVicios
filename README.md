@@ -7,7 +7,8 @@ Plugin oficial do clã **OldVicios** para o RuneLite. Disponível no Plugin Hub;
 - Envio de drops e pets para o Discord do clã (ative em **Enviar drops**; vem desligado por padrão), com mensagem personalizável em **Mensagem do drop** (`%USERNAME%`, `%LOOT%`, `%SOURCE%`, `%COUNT%`, `%PARTY_SIZE%`, `%TOTAL_VALUE%`, `%WORLD%`). Só vão para o Discord itens que valem 3m ou mais. O drop leva a KC (ou o número de raids completas) e, em raid, o tamanho da party.
 - Envio de drops PK para o canal de PK, sem valor mínimo (opcional, ative em **Enviar drops PK**). Com loot keys, o drop sai quando você abre a key no Loot Chest; sem loot keys, na hora da kill.
 - Abas **Avisos** (publicados pela staff) e **Eventos** (próximos eventos do clã)
-- Notificação quando sai um evento, um aviso ou uma mensagem pra você (configurável em **Notificações**)
+- Votação da staff no topo da aba **Eventos** (ex.: qual o próximo evento): um voto por conta, que dá para trocar até a votação encerrar. O resultado aparece depois que você vota
+- Notificação quando sai um evento, um aviso, uma votação ou uma mensagem pra você (configurável em **Notificações**)
 - PBs do clã (em breve)
 
 O plugin só funciona para quem está no clã (grupo do OldVicios no Wise Old Man).
@@ -31,7 +32,8 @@ Este plugin se comunica com o servidor do OldVicios assim que é instalado. Ele 
 - o nome da sua conta no jogo;
 - um identificador anônimo da conta (hash do `accountHash` do RuneLite), usado para reconhecer sua conta mesmo após troca de nick;
 - seus drops e pets (item, valor, KC e uma captura de tela; em raid, também quantos jogadores estão na party, sem os nomes), se **Enviar drops** estiver ativo. Drops de PvP só são enviados se você ativar **Enviar drops PK**;
-- na aba **Grupos**, quando você cria um grupo ou se candidata: seu nível de combate, modo de jogo, mundo e KC na atividade.
+- na aba **Grupos**, quando você cria um grupo ou se candidata: seu nível de combate, modo de jogo, mundo e KC na atividade;
+- na votação da aba **Eventos**, a opção em que você votou.
 
 Para as abas e notificações, o plugin consulta o servidor do OldVicios a cada 45 segundos e só recarrega as abas quando algo mudou.
 

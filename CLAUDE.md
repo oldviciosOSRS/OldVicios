@@ -20,6 +20,7 @@ Como conversam: o painel chama o backend com um JWT da sessão, o bot chama com 
   - `POST /auth`: nick + `X-OV-Account` (sha256 do `accountHash` com sal, calculado no plugin). O backend confere no Wise Old Man se a conta está no clã.
   - `POST /loot`: drops e pets em multipart, com o print. O backend aplica o valor mínimo (3m por item; PK sem mínimo) e posta no Discord.
   - `GET /notices`, `/events`, `/{aba}/:id/image` e `/updates`. Este último é consultado a cada 45s e só recarrega as abas quando algo muda.
+  - `GET /poll` e `POST /poll/:id/vote`: votação no topo da aba Eventos (`PollPanel`). O `/poll` devolve a hora do servidor (`now`), e o "Encerra em" é calculado com ela.
   - O contrato está em `src/routes/pluginRoutes.ts` e `src/services/pluginService.ts` do backend. Mudança de payload precisa ir nos dois repos.
 - Testando no cliente de desenvolvimento, deixe **Enviar drops** e **Enviar drops PK** desligados, senão o drop de teste vai para o canal real do clã.
 - Teste só pelo `./gradlew run`, com login pelo painel de contas Jagex do próprio cliente (passo a passo no `README.md`).

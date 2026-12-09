@@ -155,6 +155,78 @@ class OldViciosApi
 		});
 	}
 
+	/**
+	 * Votação do topo da aba Eventos. onSuccess recebe a votação (ou null, se não há) com a diferença de
+	 * relógio do servidor. 401/403 chama onDenied; outros erros mantêm o que já está na tela.
+	 */
+	void fetchPoll(String accountId, Consumer<Poll.Snapshot> onSuccess, Runnable onDenied)
+	{
+		Request request = new Request.Builder()
+			.url(BASE_URL + "/poll")
+			.header("X-OV-Account", accountId)
+			.cacheControl(CacheControl.FORCE_NETWORK)
+			.get()
+			.build();
+		send(request, result ->
+		{
+			if (result.status == 401 || result.status == 403)
+			{
+				onDenied.run();
+				return;
+			}
+			Poll.Snapshot snapshot = result.ok() ? snapshot(result.data) : null;
+			if (snapshot != null)
+			{
+				onSuccess.accept(snapshot);
+			}
+		});
+	}
+
+	/** Vota (ou troca o voto). onError recebe o código do backend (poll_closed, not_found...) ou network_error. */
+	void vote(String accountId, int pollId, int option, Consumer<Poll.Snapshot> onSuccess, Consumer<String> onError)
+	{
+		JsonObject body = new JsonObject();
+		body.addProperty("option", option);
+		HttpUrl url = HttpUrl.get(BASE_URL).newBuilder()
+			.addPathSegment("poll")
+			.addPathSegment(Integer.toString(pollId))
+			.addPathSegment("vote")
+			.build();
+		Request request = new Request.Builder()
+			.url(url)
+			.header("X-OV-Account", accountId)
+			.post(RequestBody.create(JSON, gson.toJson(body)))
+			.build();
+		send(request, result ->
+		{
+			Poll.Snapshot snapshot = result.ok() ? snapshot(result.data) : null;
+			if (snapshot != null)
+			{
+				onSuccess.accept(snapshot);
+			}
+			else
+			{
+				onError.accept(result.error != null ? result.error : "bad_response");
+			}
+		});
+	}
+
+	/** data = { poll, now }. null se a resposta veio sem a hora do servidor. */
+	private Poll.Snapshot snapshot(JsonObject data)
+	{
+		try
+		{
+			long serverNow = java.time.Instant.parse(data.get("now").getAsString()).toEpochMilli();
+			Poll poll = data.has("poll") && data.get("poll").isJsonObject() ? gson.fromJson(data.get("poll"), Poll.class) : null;
+			return new Poll.Snapshot(poll, serverNow - System.currentTimeMillis());
+		}
+		catch (RuntimeException e)
+		{
+			log.debug("OldVicios poll: bad response", e);
+			return null;
+		}
+	}
+
 	/** Notificações depois do cursor. since null = só pega o cursor atual. accountId opcional. */
 	void fetchUpdates(String accountId, Integer since, Consumer<Result> callback)
 	{
