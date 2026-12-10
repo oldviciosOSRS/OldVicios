@@ -9,6 +9,15 @@ runelite-plugin.properties. Quando o PR da versão é mergeado no runelite/plugi
 merge. Formato e regras: AGENTS.md, seção "Releasing a new version".
 -->
 
+## OldVicios 0.3.0
+
+**Adicionado**
+- Votações no topo da aba **Eventos**: a staff abre uma votação (por exemplo, qual evento o clã quer) e você vota direto pelo plugin. Dá para trocar o voto até ela encerrar, e o resultado aparece depois que você vota
+- A votação mostra quanto tempo falta para encerrar, e o chat avisa quando uma votação abre e quando encerra
+
+**Modificado**
+- Mais espaço acima do "+ Ver mais" nos cards de eventos e avisos
+
 ## OldVicios 0.2.0
 
 **Adicionado**
