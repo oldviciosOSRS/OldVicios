@@ -50,6 +50,9 @@ class PollPanel extends JPanel
 	// Largura do texto antes do cartão ser exibido (depois acompanha a largura real)
 	private static final int DEFAULT_TEXT_WIDTH = 180;
 	private static final int PERCENT_WIDTH = 36;
+	// Espaço padrão entre as partes do cartão; só o "+ Ver resultado" / "- Ver menos" tem um pouco mais
+	private static final int GAP = 5;
+	private static final int TOGGLE_GAP = 9;
 	private static final Color GREEN = ColorScheme.PROGRESS_COMPLETE_COLOR;
 	private static final Color ERROR = ColorScheme.PROGRESS_ERROR_COLOR;
 	private static final Color BAR = ColorScheme.BRAND_ORANGE;
@@ -229,16 +232,17 @@ class PollPanel extends JPanel
 		renderedWidth = getWidth();
 		int width = textWidth();
 
-		add(label(open ? "VOTAÇÃO" : "VOTAÇÃO ENCERRADA", FontManager.getRunescapeSmallFont(),
+		add(label(open ? "Poll OldVicios" : "Poll OldVicios · encerrada", FontManager.getRunescapeSmallFont(),
 			open ? OldViciosPanel.YELLOW : ColorScheme.LIGHT_GRAY_COLOR));
-		add(Box.createVerticalStrut(2));
+		add(Box.createVerticalStrut(GAP));
 		add(wrapped(poll.question, FontManager.getRunescapeBoldFont(), Color.WHITE, width));
+		add(Box.createVerticalStrut(GAP));
 		summary = label(summaryText(), FontManager.getRunescapeSmallFont(), ColorScheme.LIGHT_GRAY_COLOR);
 		add(summary);
 
 		if (expanded)
 		{
-			add(Box.createVerticalStrut(8));
+			add(Box.createVerticalStrut(GAP));
 			if (poll.showsResults())
 			{
 				addResults(width);
@@ -255,13 +259,13 @@ class PollPanel extends JPanel
 
 		if (error != null)
 		{
-			add(Box.createVerticalStrut(4));
+			add(Box.createVerticalStrut(GAP));
 			add(wrapped(error, FontManager.getRunescapeSmallFont(), ERROR, width));
 		}
 
 		// A fonte do RuneScape não tem setas (▾▴); + e - existem
 		String toggle = expanded ? "- Ver menos" : poll.showsResults() ? "+ Ver resultado" : "+ Votar";
-		add(Box.createVerticalStrut(8));
+		add(Box.createVerticalStrut(TOGGLE_GAP));
 		add(label(toggle, FontManager.getRunescapeSmallFont(), OldViciosPanel.YELLOW));
 		revalidate();
 		repaint();
@@ -287,7 +291,7 @@ class PollPanel extends JPanel
 		{
 			return;
 		}
-		add(Box.createVerticalStrut(2));
+		add(Box.createVerticalStrut(GAP));
 		add(wrapped(line, FontManager.getRunescapeSmallFont(), color, width));
 	}
 
@@ -305,7 +309,7 @@ class PollPanel extends JPanel
 			clickable(row, ColorScheme.DARK_GRAY_COLOR, () -> vote(option));
 			if (i > 0)
 			{
-				add(Box.createVerticalStrut(4));
+				add(Box.createVerticalStrut(GAP));
 			}
 			add(stretch(row));
 		}
@@ -344,7 +348,7 @@ class PollPanel extends JPanel
 			}
 			if (i > 0)
 			{
-				add(Box.createVerticalStrut(4));
+				add(Box.createVerticalStrut(GAP));
 			}
 			add(stretch(row));
 		}
