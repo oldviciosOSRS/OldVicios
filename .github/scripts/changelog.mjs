@@ -5,7 +5,7 @@
 // 2. Lê a versão (runelite-plugin.properties) desse commit.
 // 3. Se já existe a release vX.Y.Z publicada, a versão já foi postada: não faz nada.
 // 4. Senão monta a mensagem com a seção "## OldVicios X.Y.Z" do CHANGELOG.md, posta pelo
-//    webhook e publica a release (rascunho antes de postar, para nunca postar duas vezes).
+//    webhook marcando @everyone e publica a release (rascunho antes de postar, para nunca postar duas vezes).
 //
 // Env: GITHUB_TOKEN, GITHUB_REPOSITORY, CHANGELOG_WEBHOOK_URL, DRY_RUN=true (só mostra).
 
@@ -16,6 +16,8 @@ const HUB_REPO = 'runelite/plugin-hub';
 const HUB_FILE = 'plugins/oldvicios';
 const DISCORD_LIMIT = 2000;
 const USER_AGENT = 'OldVicios-Changelog (https://github.com/oldviciosOSRS/OldVicios, 1.0)';
+/** Marcação ao lado da data, para o servidor ser avisado de cada versão nova. */
+const MENTION = '@everyone';
 
 /** Corpo da seção "## OldVicios <versão>" do CHANGELOG.md, sem o título; null se não existir. */
 export function changelogSection(markdown, version) {
@@ -43,12 +45,13 @@ export function formatDate(iso) {
 /**
  * Mensagem no formato do canal:
  *   ## OldVicios X.Y.Z
- *   *Publicada em dd/mm/aaaa*            (ou "*Publicada em dd/mm/aaaa · nota*")
+ *   *Publicada em dd/mm/aaaa* @everyone      (ou "*Publicada em dd/mm/aaaa · nota* @everyone")
  *   <linha em branco>
  *   **Adicionado** / **Modificado** / **Corrigido** com itens em "-"
  * A nota opcional é uma linha em itálico logo abaixo do título da seção no CHANGELOG.md.
+ * Sem `mention` (corpo da release no GitHub), a linha da data fica sem a marcação.
  */
-export function buildMessage(version, publishedAt, section) {
+export function buildMessage(version, publishedAt, section, mention = '') {
   const lines = section.split('\n');
   let note = '';
   const italic = lines[0] && lines[0].match(/^\*(?!\*)(.+)\*$/);
@@ -58,7 +61,7 @@ export function buildMessage(version, publishedAt, section) {
     while (lines.length && !lines[0].trim()) lines.shift();
   }
   if (!lines.join('').trim()) throw new Error(`A seção da versão ${version} no CHANGELOG.md está vazia`);
-  const date = `*Publicada em ${formatDate(publishedAt)}${note ? ` · ${note}` : ''}*`;
+  const date = `*Publicada em ${formatDate(publishedAt)}${note ? ` · ${note}` : ''}*${mention ? ` ${mention}` : ''}`;
   return `## OldVicios ${version}\n${date}\n\n${lines.join('\n')}`;
 }
 
@@ -110,7 +113,7 @@ async function main() {
       `CHANGELOG.md não tem a seção "## OldVicios ${version}". Adicione na main; o workflow tenta de novo na próxima hora.`,
     );
   }
-  const content = buildMessage(version, publishedAt, section);
+  const content = buildMessage(version, publishedAt, section, MENTION);
   if (content.length > DISCORD_LIMIT) {
     throw new Error(`A mensagem da ${version} tem ${content.length} caracteres (limite do Discord: ${DISCORD_LIMIT})`);
   }
@@ -140,7 +143,8 @@ async function main() {
       tag_name: tag,
       target_commitish: commit,
       name: `OldVicios ${version}`,
-      body: content.split('\n').slice(1).join('\n'),
+      // Sem o @everyone: no GitHub, "@everyone" seria a menção a um usuário com esse nome
+      body: buildMessage(version, publishedAt, section).split('\n').slice(1).join('\n'),
       draft: true,
     },
   });
@@ -148,7 +152,8 @@ async function main() {
     const res = await fetch(`${webhook}?wait=true`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'User-Agent': USER_AGENT },
-      body: JSON.stringify({ content, allowed_mentions: { parse: [] } }),
+      // Libera só @everyone/@here; menção a cargo ou pessoa escrita no CHANGELOG.md continua sem notificar
+      body: JSON.stringify({ content, allowed_mentions: { parse: ['everyone'] } }),
     });
     if (!res.ok) throw new Error(`Discord respondeu ${res.status}: ${await res.text()}`);
     console.log(`Postado no Discord (mensagem ${(await res.json()).id})`);

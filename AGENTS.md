@@ -84,13 +84,13 @@ Players only receive a version when its PR in `runelite/plugin-hub` is merged, s
 
 1. In the release commit, bump `version=` in `runelite-plugin.properties` and add a `## OldVicios X.Y.Z` section at the top of `CHANGELOG.md`. Edit the properties file with `sed`: it is read as ISO-8859-1, so non-ASCII characters must be written as `ã` etc. (`VersionTest` fails otherwise).
 2. Push to `main`, tag the commit `vX.Y.Z`, and open the plugin-hub PR with `commit=` set to that commit.
-3. Do nothing else. Within an hour of the merge, `.github/workflows/changelog.yml` posts the section to the Discord changelog channel (`#🪵┃plugin-changelog`) with the merge date and publishes the GitHub release `vX.Y.Z`. Never post the changelog by hand and never create the release yourself: a published release is how the workflow knows a version was already posted.
+3. Do nothing else. Within an hour of the merge, `.github/workflows/changelog.yml` posts the section to the Discord changelog channel (`#🪵┃plugin-changelog`) with the merge date, pinging `@everyone`, and publishes the GitHub release `vX.Y.Z`. Never post the changelog by hand and never create the release yourself: a published release is how the workflow knows a version was already posted.
 
 ### Writing the CHANGELOG.md section
 
 - Portuguese, written for players: what changed for them. No technical details (class names, endpoints, PR numbers).
 - Only the sections that apply, as bold lines followed by `-` items: `**Adicionado**`, `**Modificado**`, `**Corrigido**`.
-- Do not write the date. The workflow adds `*Publicada em dd/mm/aaaa*` (merge date, Brasília time). An optional italic line right below the heading becomes a note after the date, e.g. `*primeira versão, em testes com a staff*` → `*Publicada em 21/11/2026 · primeira versão, em testes com a staff*`.
+- Do not write the date or a mention. The workflow adds `*Publicada em dd/mm/aaaa* @everyone` (merge date, Brasília time; the GitHub release gets the line without the mention). An optional italic line right below the heading becomes a note after the date, e.g. `*primeira versão, em testes com a staff*` → `*Publicada em 21/11/2026 · primeira versão, em testes com a staff* @everyone`.
 - The name is always `OldVicios`, one word.
 - The final message must fit in 2000 characters (Discord limit); the workflow fails otherwise.
 
